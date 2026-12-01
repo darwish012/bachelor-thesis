@@ -1,6 +1,59 @@
-# Machine Learning Based Analysis of Sports Movement
+# Wearable Motion Sensor for Sports and Activity Recognition
 
-Bachelor thesis on collecting motion data with an ESP32-CAM and MPU6050 wearable sensor, then using a decision tree to distinguish human activities. The repository includes Arduino sketches for SD-card and Wi-Fi recording, collected accelerometer and gyroscope data, Python analysis scripts, and the submitted thesis. Tennis strokes are recorded and visualized; the classifier evaluates sitting, standing, walking, and stair movement.
+**Bachelor thesis, German University in Cairo (2024)**: *Machine Learning Based Analysis of Sports Movement*
+
+A battery-powered wearable that records 6-axis motion data (accelerometer + gyroscope), stores it on an SD card or streams it over Wi-Fi, and feeds a machine-learning pipeline that recognises human activities. I designed and built the full system: hardware integration, custom PCB, firmware, data collection, and ML analysis. The decision-tree classifier reached **95.79% average accuracy** across five activities (sitting, standing, walking, upstairs, downstairs), and the device was also used to record and visualise tennis strokes (forehand, backhand, serve).
+
+<p align="center">
+  <img src="docs/images/device-assembled.jpg" alt="Assembled wearable device on its custom PCB" width="480">
+</p>
+
+## System overview
+
+```mermaid
+flowchart LR
+    subgraph W["Wearable device (custom PCB)"]
+        BAT["LiPo battery"] --> CHG["TP4056 charger"]
+        CHG -->|"power"| ESP["ESP32-CAM"]
+        IMU["MPU6050<br/>accel + gyro"] -->|"I2C"| ESP
+        TOUCH["TTP223 touch sensor<br/>start / stop / reset"] -->|"GPIO12"| ESP
+    end
+    ESP -->|"Offline mode"| SD[("SD card<br/>data.csv")]
+    ESP -->|"Online mode<br/>Wi-Fi / TCP :12345"| RX["Python TCP receiver"]
+    SD --> DS[("Labelled CSV dataset")]
+    RX --> DS
+    DS --> ML["Python analysis<br/>smoothing, features,<br/>decision tree"]
+    ML --> OUT["Activity recognition<br/>+ tennis stroke plots"]
+```
+
+| Block | What it does |
+| --- | --- |
+| **Sensing** | MPU6050 IMU reads 3-axis acceleration and 3-axis angular rate over I2C. |
+| **Control** | ESP32-CAM runs the firmware; a TTP223 touch sensor lets the wearer start, stop, and reset a recording without a computer. |
+| **Power** | Single LiPo cell charged through a TP4056 module, powering the ESP32-CAM, IMU, and touch sensor from one supply and common ground. |
+| **Data path** | Two recording modes: **offline** (CSV written to the on-board SD card) and **online** (samples streamed over Wi-Fi/TCP to a Python receiver that writes CSV). |
+| **Analysis** | Python scripts smooth the signals (20-sample moving average), extract per-trial statistical features, and train/evaluate a decision tree, with PCA, feature-importance, and confusion-matrix plots. |
+
+### Hardware
+
+| Wiring diagram | PCB schematic |
+| --- | --- |
+| ![Wiring diagram](docs/images/wiring-diagram.jpg) | ![Schematic](docs/images/schematic.jpg) |
+
+| PCB layout (Fusion 360) | Manufactured PCB |
+| --- | --- |
+| ![PCB layout](docs/images/pcb-layout.jpg) | ![Manufactured PCB](docs/images/pcb-manufactured.jpg) |
+
+## My role: what I designed and developed
+
+This was my individual bachelor thesis, supervised by Prof. Dr. Mohamed Ehsan Ashour.
+
+- **System design:** chose the components (ESP32-CAM, MPU6050, TTP223, TP4056 + LiPo) and defined the wiring, power, and the two recording modes.
+- **PCB design:** designed the schematic, component placement, and routing in Autodesk Fusion 360, then assembled and soldered the manufactured board.
+- **Firmware (Arduino C++):** wrote both sketches: touch-controlled SD-card logging and Wi-Fi/TCP streaming.
+- **Software (Python):** wrote the TCP receiver that saves streamed samples to CSV, and the visualisation and analysis scripts.
+- **Data collection:** recorded the human-activity and tennis-stroke datasets in this repository.
+- **Machine learning:** feature extraction, standardisation, decision-tree training, and evaluation across five randomised iterations.
 
 ## What is implemented
 
@@ -19,6 +72,7 @@ Bachelor thesis on collecting motion data with an ESP32-CAM and MPU6050 wearable
 | [datacollectingcodes/onlinemode/](datacollectingcodes/onlinemode/) | Wi-Fi sketch and `wifiesp32cam.py` TCP receiver. |
 | [datasetcollected/](datasetcollected/) | Recorded CSV files for human activities and tennis strokes. |
 | [datavisualization.py](codes%20for%20data%20visualization%20and%20anaylsis/datavisualization.py) | Raw and smoothed accelerometer/gyroscope plots. |
+| [docs/images/](docs/images/) | Wiring diagram, schematic, PCB layout, and photos of the board and assembled device (taken from the thesis). |
 | [treeswithdws.py](codes%20for%20data%20visualization%20and%20anaylsis/treeswithdws.py) | Five-activity decision-tree analysis and evaluation plots. |
 
 The CSV columns are `Time`, `Accel X`, `Accel Y`, `Accel Z`, `Gyro X`, `Gyro Y`, and `Gyro Z`. File prefixes mean sitting (`sit`), standing (`std`), walking (`wlk`), upstairs (`ups`), and downstairs (`dws`). Tennis recordings are `backhand.csv`, `forehand2.csv`, and `serve2.csv`.
@@ -58,7 +112,7 @@ The [thesis](5205930%20SUBMITTED.pdf) reports an average overall activity-recogn
 
 ## Tech stack
 
-Arduino C++, ESP32-CAM, MPU6050, SD_MMC, Wi-Fi/TCP, Python, pandas, NumPy, scikit-learn, Matplotlib, and seaborn.
+Arduino C++, ESP32-CAM, MPU6050, TTP223, TP4056 + LiPo, Autodesk Fusion 360 (PCB), SD_MMC, Wi-Fi/TCP, Python, pandas, NumPy, scikit-learn, Matplotlib, and seaborn.
 
 ## Author
 
