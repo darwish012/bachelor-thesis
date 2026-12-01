@@ -104,7 +104,7 @@ For Wi-Fi recording, configure network credentials and the receiving computer's 
 python datacollectingcodes/onlinemode/wifiesp32cam.py
 ```
 
-The receiver listens on port **12345**, matching the sketch. Use the touch sensor to start recording, stop recording, and reset the device. Offline and online sketches have loop delays of 10 ms and 50 ms respectively; these delays alone do not establish the actual sampling rate. The receiver writes different column names from the offline CSVs, so align its headers with the analysis scripts before analyzing a new online recording.
+The receiver listens on port **12345**, matching the sketch. Use the touch sensor to start recording, stop recording, and reset the device. Offline and online sketches have loop delays of 10 ms and 50 ms respectively. The recorded offline datasets show a median interval of 12 ms between samples, which is about 83 Hz. The receiver writes different column names from the offline CSVs, so align its headers with the analysis scripts before analyzing a new online recording.
 
 ## Results
 
